@@ -1,0 +1,27 @@
+/* Styling untuk Sidebar */
+.site-layout-sider {
+  background: #001529;
+  height: 100vh;
+  position: fixed;
+  left: 0;
+  overflow: auto;
+}
+
+.logo {
+  height: 64px;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  font-weight: bold;
+  padding: 16px;
+}
+
+.ant-menu {
+  background: transparent !important;
+}
+
+.ant-menu-item-selected {
+  background-color: #1890ff !important;
+}

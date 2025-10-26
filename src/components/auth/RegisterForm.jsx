@@ -1,68 +1,80 @@
-import React, { useState } from 'react';
-import { Form, Input, Button, Select, message } from 'antd';
-import { UserOutlined, MailOutlined, LockOutlined } from '@ant-design/icons';
-import { registerUser } from '../../api/authService';
+import { useState } from 'react';
+import './RegisterForm.css';
 
-const { Option } = Select;
+const RegisterForm = ({ onSubmit }) => {
+  const [userData, setUserData] = useState({
+    username: '',
+    email: '',
+    password: '',
+    role: 'user' // Default role
+  });
 
-const RegisterForm = ({ onSuccess }) => {
-  const [loading, setLoading] = useState(false);
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setUserData(prev => ({
+      ...prev,
+      [name]: value
+    }));
+  };
 
-  const onFinish = async (values) => {
-    setLoading(true);
-    try {
-      await registerUser(values);
-      message.success('Registrasi berhasil');
-      onSuccess?.();
-    } catch (error) {
-      message.error('Registrasi gagal');
-    } finally {
-      setLoading(false);
-    }
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    onSubmit(userData);
   };
 
   return (
-    <Form name="register" onFinish={onFinish}>
-      <Form.Item
-        name="nama"
-        rules={[{ required: true, message: 'Nama harus diisi' }]}
-      >
-        <Input prefix={<UserOutlined />} placeholder="Nama Lengkap" />
-      </Form.Item>
-
-      <Form.Item
-        name="email"
-        rules={[
-          { required: true, message: 'Email harus diisi' },
-          { type: 'email', message: 'Email tidak valid' }
-        ]}
-      >
-        <Input prefix={<MailOutlined />} placeholder="Email" />
-      </Form.Item>
-
-      <Form.Item
-        name="password"
-        rules={[{ required: true, message: 'Password harus diisi' }]}
-      >
-        <Input.Password prefix={<LockOutlined />} placeholder="Password" />
-      </Form.Item>
-
-      <Form.Item
-        name="role"
-        rules={[{ required: true, message: 'Role harus dipilih' }]}
-      >
-        <Select placeholder="Pilih Role">
-          <Option value="admin">Admin</Option>
-          <Option value="petugas">Petugas Gudang</Option>
-        </Select>
-      </Form.Item>
-
-      <Form.Item>
-        <Button type="primary" htmlType="submit" loading={loading} block>
-          Daftar
-        </Button>
-      </Form.Item>
-    </Form>
+    <form onSubmit={handleSubmit} className="register-form">
+      <div className="form-group">
+        <label htmlFor="username">Username</label>
+        <input
+          type="text"
+          id="username"
+          name="username"
+          value={userData.username}
+          onChange={handleChange}
+          required
+        />
+      </div>
+      <div className="form-group">
+        <label htmlFor="email">Email</label>
+        <input
+          type="email"
+          id="email"
+          name="email"
+          value={userData.email}
+          onChange={handleChange}
+          required
+        />
+      </div>
+      <div className="form-group">
+        <label htmlFor="password">Password</label>
+        <input
+          type="password"
+          id="password"
+          name="password"
+          value={userData.password}
+          onChange={handleChange}
+          required
+        />
+      </div>
+      <div className="form-group">
+        <label htmlFor="role">Role</label>
+        <select
+          id="role"
+          name="role"
+          value={userData.role}
+          onChange={handleChange}
+          className="role-select"
+        >
+          <option value="admin">Admin Gudang</option>
+          <option value="petugas">Petugas Gudang</option>
+          <option value="petugas">Pengguna</option>
+        </select>
+      </div>
+      <button type="submit" className="button button-primary">
+        Register
+      </button>
+    </form>
   );
 };
 

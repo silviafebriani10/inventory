@@ -1,0 +1,18 @@
+.register-page {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  background-color: #f5f5f5;
+}
+
+.register-container {
+  text-align: center;
+  width: 100%;
+  max-width: 500px;
+}
+
+.register-title {
+  margin-bottom: 30px;
+  color: #333;
+}

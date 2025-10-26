@@ -1,48 +1,23 @@
-import React, { useContext } from 'react';
-import { Layout, Dropdown, Menu, Avatar, Badge } from 'antd';
-import { 
-  BellOutlined, 
-  LogoutOutlined, 
-  UserOutlined 
-} from '@ant-design/icons';
-import { AuthContext } from '../../contexts/AuthContext';
+import { useAuth } from '../../context/AuthContext';
 import './Navbar.css';
 
-const { Header } = Layout;
-
 const Navbar = () => {
-  const { user, logout } = useContext(AuthContext);
-
-  const menu = (
-    <Menu>
-      <Menu.Item key="profile">
-        <UserOutlined /> Profil
-      </Menu.Item>
-      <Menu.Item key="logout" onClick={logout}>
-        <LogoutOutlined /> Keluar
-      </Menu.Item>
-    </Menu>
-  );
+  const { user, logout } = useAuth();
 
   return (
-    <Header className="site-layout-header">
-      <div className="navbar-right">
-        <Badge count={5} className="notification-badge">
-          <BellOutlined className="notification-icon" />
-        </Badge>
-        
-        <Dropdown overlay={menu} trigger={['click']}>
-          <div className="user-dropdown">
-            <Avatar 
-              src={user?.foto || null} 
-              icon={<UserOutlined />} 
-              className="user-avatar"
-            />
-            <span className="user-name">{user?.nama}</span>
-          </div>
-        </Dropdown>
+    <header className="navbar">
+      <div className="navbar-brand">Inventory Gudang</div>
+      <div className="navbar-menu">
+        {user && (
+          <>
+            <span className="navbar-user">Halo, {user.username}</span>
+            <button onClick={logout} className="button button-secondary">
+              Logout
+            </button>
+          </>
+        )}
       </div>
-    </Header>
+    </header>
   );
 };
 

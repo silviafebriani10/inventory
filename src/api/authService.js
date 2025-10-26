@@ -1,21 +1,35 @@
-import apiClient from '../utils/apiClient';
+import axios from 'axios';
+
+const API_URL = 'http://localhost:8000/api/auth'; // Asumsi backend di port 8000
 
 export const loginUser = async (credentials) => {
-  const response = await apiClient.post('/auth/login', credentials);
-  return response.data;
+  try {
+    const response = await axios.post(`${API_URL}/login`, credentials, {
+      headers: {
+        'Content-Type': 'application/json'
+      }
+    });
+    return response.data;
+  } catch (error) {
+    console.error('Login error:', {
+      message: error.message,
+      config: error.config,
+      response: error.response?.data
+    });
+    throw error;
+  }
 };
 
 export const registerUser = async (userData) => {
-  const response = await apiClient.post('/auth/register', userData);
+  const response = await axios.post(`${API_URL}/register`, userData);
   return response.data;
 };
 
-export const getCurrentUser = async () => {
-  const response = await apiClient.get('/auth/me');
-  return response.data;
-};
-
-export const logoutUser = async () => {
-  const response = await apiClient.post('/auth/logout');
+export const verifyToken = async (token) => {
+  const response = await axios.get(`${API_URL}/verify`, {
+    headers: {
+      Authorization: `Bearer ${token}`
+    }
+  });
   return response.data;
 };

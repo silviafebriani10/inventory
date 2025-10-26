@@ -1,115 +1,104 @@
-import React from 'react';
-import { Form, Input, Button, Select, message } from 'antd';
-import { MinusCircleOutlined, PlusOutlined } from '@ant-design/icons';
+import { useState } from 'react';
+import './BarangForm.css';
 
-const { Option } = Select;
+const BarangForm = ({ onSubmit, initialData, onCancel }) => {
+  const [formData, setFormData] = useState(initialData || {
+    namaBarang: '',
+    kategori: '',
+    stok: 0,
+    lokasi: ''
+  });
 
-const BarangForm = ({ initialValues, onSubmit, loading }) => {
-  const [form] = Form.useForm();
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({
+      ...prev,
+      [name]: name === 'stok' ? parseInt(value) || 0 : value
+    }));
+  };
 
-  const onFinish = (values) => {
-    onSubmit(values);
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    onSubmit(formData);
+    if (!initialData) {
+      setFormData({
+        namaBarang: '',
+        kategori: '',
+        stok: 0,
+        lokasi: ''
+      });
+    }
   };
 
   return (
-    <Form
-      form={form}
-      layout="vertical"
-      initialValues={initialValues}
-      onFinish={onFinish}
-    >
-      <Form.Item
-        name="kode_barang"
-        label="Kode Barang"
-        rules={[{ required: true, message: 'Kode barang harus diisi' }]}
-      >
-        <Input placeholder="Masukkan kode barang" />
-      </Form.Item>
-
-      <Form.Item
-        name="nama_barang"
-        label="Nama Barang"
-        rules={[{ required: true, message: 'Nama barang harus diisi' }]}
-      >
-        <Input placeholder="Masukkan nama barang" />
-      </Form.Item>
-
-      <Form.Item
-        name="kategori"
-        label="Kategori"
-        rules={[{ required: true, message: 'Kategori harus dipilih' }]}
-      >
-        <Select placeholder="Pilih kategori">
-          <Option value="elektronik">Elektronik</Option>
-          <Option value="perabotan">Perabotan</Option>
-          <Option value="alat_tulis">Alat Tulis</Option>
-          <Option value="lainnya">Lainnya</Option>
-        </Select>
-      </Form.Item>
-
-      <Form.Item
-        name="stok"
-        label="Stok"
-        rules={[
-          { required: true, message: 'Stok harus diisi' },
-          { type: 'number', min: 0, transform: v => Number(v) }
-        ]}
-      >
-        <Input type="number" placeholder="Masukkan jumlah stok" />
-      </Form.Item>
-
-      <Form.Item
-        name="lokasi"
-        label="Lokasi"
-        rules={[{ required: true, message: 'Lokasi harus diisi' }]}
-      >
-        <Input placeholder="Masukkan lokasi barang" />
-      </Form.Item>
-
-      <Form.Item
-        name="deskripsi"
-        label="Deskripsi"
-      >
-        <Input.TextArea placeholder="Masukkan deskripsi barang" />
-      </Form.Item>
-
-      <Form.List name="spesifikasi">
-        {(fields, { add, remove }) => (
-          <>
-            {fields.map(({ key, name, ...restField }) => (
-              <Space key={key} style={{ display: 'flex', marginBottom: 8 }} align="baseline">
-                <Form.Item
-                  {...restField}
-                  name={[name, 'nama']}
-                  rules={[{ required: true, message: 'Nama spesifikasi harus diisi' }]}
-                >
-                  <Input placeholder="Nama spesifikasi" />
-                </Form.Item>
-                <Form.Item
-                  {...restField}
-                  name={[name, 'nilai']}
-                  rules={[{ required: true, message: 'Nilai spesifikasi harus diisi' }]}
-                >
-                  <Input placeholder="Nilai spesifikasi" />
-                </Form.Item>
-                <MinusCircleOutlined onClick={() => remove(name)} />
-              </Space>
-            ))}
-            <Form.Item>
-              <Button type="dashed" onClick={() => add()} block icon={<PlusOutlined />}>
-                Tambah Spesifikasi
-              </Button>
-            </Form.Item>
-          </>
+    <form onSubmit={handleSubmit} className="form-container">
+      <div className="form-row">
+        <div className="form-group">
+          <label>Nama Barang</label>
+          <input
+            type="text"
+            name="namaBarang"
+            value={formData.namaBarang}
+            onChange={handleChange}
+            required
+          />
+        </div>
+        
+        <div className="form-group">
+          <label>Kategori</label>
+          <input
+            type="text"
+            name="kategori"
+            value={formData.kategori}
+            onChange={handleChange}
+            required
+          />
+        </div>
+      </div>
+      
+      <div className="form-row">
+        <div className="form-group">
+          <label>Stok</label>
+          <input
+            type="number"
+            name="stok"
+            value={formData.stok}
+            onChange={handleChange}
+            required
+            min="0"
+          />
+        </div>
+        
+        <div className="form-group">
+          <label>Lokasi</label>
+          <input
+            type="text"
+            name="lokasi"
+            value={formData.lokasi}
+            onChange={handleChange}
+            required
+          />
+        </div>
+      </div>
+      
+      <div className="form-actions">
+        {onCancel && (
+          <button
+            type="button"
+            onClick={onCancel}
+            className="button button-secondary"
+          >
+            Batal
+          </button>
         )}
-      </Form.List>
-
-      <Form.Item>
-        <Button type="primary" htmlType="submit" loading={loading} block>
-          Simpan
-        </Button>
-      </Form.Item>
-    </Form>
+        <button
+          type="submit"
+          className="button button-primary"
+        >
+          {initialData ? 'Update Barang' : 'Tambah Barang'}
+        </button>
+      </div>
+    </form>
   );
 };
 

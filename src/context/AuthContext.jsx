@@ -1,53 +1,66 @@
-import React, { createContext, useState, useEffect } from 'react';
-import axios from 'axios';
+import { createContext, useContext, useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 const AuthContext = createContext();
 
-const AuthProvider = ({ children }) => {
+export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const navigate = useNavigate();
+
+  // Data dummy users (ganti dengan API call di production)
+  const dummyUsers = [
+    { id: 1, username: 'admin', password: 'admin123', role: 'admin', email: 'admin@example.com' },
+    { id: 2, username: 'petugas', password: 'petugas123', role: 'petugas', email: 'petugas@example.com' },
+    { id: 3, username: 'user', password: 'user123', role: 'user', email: 'user@example.com' }
+  ];
 
   useEffect(() => {
-    const checkAuth = async () => {
-      try {
-        const token = localStorage.getItem('token');
-        if (token) {
-          const res = await axios.get('http://user-service/api/auth/me', {
-            headers: { Authorization: `Bearer ${token}` }
-          });
-          setUser(res.data);
-        }
-      } catch (err) {
-        console.error(err);
-      } finally {
-        setLoading(false);
-      }
-    };
-    checkAuth();
+    // Cek session saat reload
+    const storedUser = localStorage.getItem('user');
+    if (storedUser) {
+      setUser(JSON.parse(storedUser));
+    }
   }, []);
 
-  const login = async (credentials) => {
-    const res = await axios.post('http://user-service/api/auth/login', credentials);
-    localStorage.setItem('token', res.data.token);
-    setUser(res.data.user);
+  const login = (credentials) => {
+    const foundUser = dummyUsers.find(
+      u => u.username === credentials.username && 
+           u.password === credentials.password
+    );
+    
+    if (foundUser) {
+      setUser(foundUser);
+      localStorage.setItem('user', JSON.stringify(foundUser));
+      navigate('/dashboard');
+      return true;
+    }
+    return false;
   };
 
-  const register = async (userData) => {
-    const res = await axios.post('http://user-service/api/auth/register', userData);
-    localStorage.setItem('token', res.data.token);
-    setUser(res.data.user);
+  const register = (userData) => {
+    const newUser = {
+      id: Date.now(),
+      ...userData,
+      role: userData.role || 'user' // Default role
+    };
+    dummyUsers.push(newUser); // Simpan ke dummy data
+    setUser(newUser);
+    localStorage.setItem('user', JSON.stringify(newUser));
+    navigate('/dashboard');
+    return true;
   };
 
   const logout = () => {
-    localStorage.removeItem('token');
     setUser(null);
+    localStorage.removeItem('user');
+    navigate('/login');
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout }}>
-      {!loading && children}
+    <AuthContext.Provider value={{ user, login, register, logout }}>
+      {children}
     </AuthContext.Provider>
   );
 };
 
-export { AuthContext, AuthProvider };
+export const useAuth = () => useContext(AuthContext);

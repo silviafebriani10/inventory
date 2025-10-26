@@ -1,0 +1,37 @@
+.transaksi-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.transaksi-table th {
+  background-color: #f2f2f2;
+  padding: 12px;
+  text-align: left;
+  font-weight: 600;
+}
+
+.transaksi-table td {
+  padding: 12px;
+  border-bottom: 1px solid #ddd;
+}
+
+.transaksi-table tr:hover {
+  background-color: #f9f9f9;
+}
+
+.badge {
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.badge.masuk {
+  background-color: #4caf50;
+  color: white;
+}
+
+.badge.keluar {
+  background-color: #f44336;
+  color: white;
+}

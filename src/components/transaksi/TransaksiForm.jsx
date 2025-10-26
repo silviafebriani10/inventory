@@ -1,108 +1,110 @@
-import React, { useEffect, useState } from 'react';
-import { Form, Input, Button, Select, DatePicker, message } from 'antd';
-import { getBarangList } from '../../api/barangService';
+import { useState } from 'react';
+import './TransaksiForm.css';
 
-const { Option } = Select;
+const TransaksiForm = ({ onSubmit, barangOptions, isPetugas }) => {
+  const [formData, setFormData] = useState({
+    idBarang: '',
+    jenisTransaksi: isPetugas ? 'keluar' : 'masuk', // Default untuk petugas
+    jumlah: 0,
+    keterangan: ''
+  });
 
-const TransaksiForm = ({ initialValues, onSubmit, loading }) => {
-  const [form] = Form.useForm();
-  const [barangList, setBarangList] = useState([]);
-  const [barangLoading, setBarangLoading] = useState(false);
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({
+      ...prev,
+      [name]: name === 'jumlah' ? parseInt(value) || 0 : value
+    }));
+  };
 
-  useEffect(() => {
-    const fetchBarang = async () => {
-      setBarangLoading(true);
-      try {
-        const data = await getBarangList();
-        setBarangList(data);
-      } catch (error) {
-        message.error('Gagal memuat data barang');
-      } finally {
-        setBarangLoading(false);
-      }
-    };
-    fetchBarang();
-  }, []);
-
-  const onFinish = (values) => {
-    onSubmit({
-      ...values,
-      tanggal: values.tanggal.format('YYYY-MM-DD')
-    });
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    onSubmit(formData);
   };
 
   return (
-    <Form
-      form={form}
-      layout="vertical"
-      initialValues={initialValues}
-      onFinish={onFinish}
-    >
-      <Form.Item
-        name="jenis_transaksi"
-        label="Jenis Transaksi"
-        rules={[{ required: true, message: 'Jenis transaksi harus dipilih' }]}
-      >
-        <Select>
-          <Option value="masuk">Barang Masuk</Option>
-          <Option value="keluar">Barang Keluar</Option>
-        </Select>
-      </Form.Item>
-
-      <Form.Item
-        name="barang_id"
-        label="Barang"
-        rules={[{ required: true, message: 'Barang harus dipilih' }]}
-      >
-        <Select
-          loading={barangLoading}
-          showSearch
-          optionFilterProp="children"
-          placeholder="Pilih barang"
-          filterOption={(input, option) =>
-            option.children.toLowerCase().indexOf(input.toLowerCase()) >= 0
-          }
-        >
-          {barangList.map(barang => (
-            <Option key={barang.id} value={barang.id}>
-              {barang.nama_barang} ({barang.kode_barang}) - Stok: {barang.stok}
-            </Option>
-          ))}
-        </Select>
-      </Form.Item>
-
-      <Form.Item
-        name="jumlah"
-        label="Jumlah"
-        rules={[
-          { required: true, message: 'Jumlah harus diisi' },
-          { type: 'number', min: 1, transform: v => Number(v) }
-        ]}
-      >
-        <Input type="number" placeholder="Masukkan jumlah" />
-      </Form.Item>
-
-      <Form.Item
-        name="tanggal"
-        label="Tanggal Transaksi"
-        rules={[{ required: true, message: 'Tanggal harus diisi' }]}
-      >
-        <DatePicker style={{ width: '100%' }} />
-      </Form.Item>
-
-      <Form.Item
-        name="keterangan"
-        label="Keterangan"
-      >
-        <Input.TextArea placeholder="Masukkan keterangan transaksi" />
-      </Form.Item>
-
-      <Form.Item>
-        <Button type="primary" htmlType="submit" loading={loading} block>
+    <form onSubmit={handleSubmit} className="form-container">
+      <div className="form-row">
+        <div className="form-group">
+          <label>Barang</label>
+          <select
+            name="idBarang"
+            value={formData.idBarang}
+            onChange={handleChange}
+            required
+          >
+            <option value="">Pilih Barang</option>
+            {barangOptions.map(barang => (
+              <option key={barang.id} value={barang.id}>
+                {barang.namaBarang} - {barang.kategori} (Stok: {barang.stok})
+              </option>
+            ))}
+          </select>
+        </div>
+        
+        <div className="form-group">
+          <label>Jenis Transaksi</label>
+          <select
+            name="jenisTransaksi"
+            value={formData.jenisTransaksi}
+            onChange={handleChange}
+            required
+          >
+            <option value="masuk">Barang Masuk</option>
+            <option value="keluar">Barang Keluar</option>
+          </select>
+        </div>
+      </div>
+      
+      <div className="form-row">
+        <div className="form-group">
+          <label>Jumlah</label>
+          <input
+            type="number"
+            name="jumlah"
+            value={formData.jumlah}
+            onChange={handleChange}
+            required
+            min="1"
+          />
+        </div>
+        
+        <div className="form-group">
+          <label>Keterangan</label>
+          <input
+            type="text"
+            name="keterangan"
+            value={formData.keterangan}
+            onChange={handleChange}
+          />
+        </div>
+      </div>
+      
+      <div className="form-actions">
+        <button type="submit" className="button button-primary">
           Simpan Transaksi
-        </Button>
-      </Form.Item>
-    </Form>
+        </button>
+      </div>
+
+      {!isPetugas && (
+        <select 
+          name="jenisTransaksi" 
+          value={formData.jenisTransaksi}
+          onChange={handleChange}
+        >
+          <option value="masuk">Barang Masuk</option>
+          <option value="keluar">Barang Keluar</option>
+        </select>
+      )}
+      
+      {isPetugas && (
+        <input 
+          type="hidden" 
+          name="jenisTransaksi" 
+          value="keluar" 
+        />
+      )}
+    </form>
   );
 };
 

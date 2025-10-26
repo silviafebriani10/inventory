@@ -1,0 +1,19 @@
+.transaksi-page {
+  padding: 20px;
+}
+
+.transaksi-page .page-title {
+  font-size: 24px;
+  margin-bottom: 20px;
+  color: #333;
+}
+
+.transaksi-page .form-section {
+  margin-bottom: 30px;
+}
+
+.transaksi-page .section-title {
+  font-size: 18px;
+  margin-bottom: 15px;
+  color: #444;
+}
